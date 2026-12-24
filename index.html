@@ -105,6 +105,10 @@ nav a:hover{color:var(--ink)}
 .vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .vids figure{margin:0}
 .vids video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--lilac)}
+.vbox{position:relative}
+.snd{position:absolute;top:12px;right:12px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(20,18,22,.72);color:#fff;font:500 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.snd:hover{background:rgba(20,18,22,.9)}
+.snd[aria-pressed=true]{background:#fff;color:#1d1b20}
 .vids figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
 .vids b{display:block;color:var(--ink);font-family:"Gowun Batang",serif;font-size:18px}
 /* menu */
@@ -252,19 +256,19 @@ dialog::backdrop{background:rgba(12,10,14,.92)}
   <div class="wrap">
     <div class="shead">
       <h2>영상으로 보는<br>니케의 스타일</h2>
-      <p class="lead">실제 시술 사진으로 만든 10초 영상입니다. 소리 없이 편하게 보세요.</p>
+      <p class="lead">실제 시술 사진으로 만든 10초 영상입니다. 소리 켜기를 누르면 잔잔한 피아노 음악과 함께 볼 수 있어요.</p>
     </div>
     <div class="vids">
       <figure>
-        <video src="video/ash.mp4" poster="video/ash.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="애쉬 그레이 컬러 영상, 소리 없음"></video>
+        <div class="vbox"><video src="video/ash.mp4?v=2" poster="video/ash.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="애쉬 그레이 컬러 영상"></video><button type="button" class="snd" aria-pressed="false" aria-label="애쉬 그레이 컬러 영상 소리 켜기">소리 켜기</button></div>
         <figcaption><b>애쉬 그레이 컬러</b>굵은 웨이브와 은은한 그레이 톤</figcaption>
       </figure>
       <figure>
-        <video src="video/brown.mp4" poster="video/brown.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="웜 브라운 컬러 영상, 소리 없음"></video>
+        <div class="vbox"><video src="video/brown.mp4?v=2" poster="video/brown.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="웜 브라운 컬러 영상"></video><button type="button" class="snd" aria-pressed="false" aria-label="웜 브라운 컬러 영상 소리 켜기">소리 켜기</button></div>
         <figcaption><b>웜 브라운 컬러</b>매끄러운 스트레이트와 따뜻한 윤기</figcaption>
       </figure>
       <figure>
-        <video src="video/salon.mp4" poster="video/salon.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="상담과 매장 안내 영상, 소리 없음"></video>
+        <div class="vbox"><video src="video/salon.mp4?v=2" poster="video/salon.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="상담과 매장 안내 영상"></video><button type="button" class="snd" aria-pressed="false" aria-label="상담과 매장 안내 영상 소리 켜기">소리 켜기</button></div>
         <figcaption><b>상담과 매장 안내</b>1:1 상담부터 위치, 영업시간, 주차까지</figcaption>
       </figure>
     </div>
@@ -457,7 +461,7 @@ lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur-1); if
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const seen = new IntersectionObserver(es => es.forEach(({target: v, isIntersecting}) => {
     v.dataset.in = isIntersecting ? '1' : '';
-    if (isIntersecting) { if (!v.dataset.stop) v.play().catch(() => {}); }
+    if (isIntersecting) { if (!v.dataset.stop) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
     else v.pause();
   }), {threshold: .6});
   document.querySelectorAll('.vids video').forEach(v => {
@@ -466,6 +470,22 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     seen.observe(v);
   });
 }
+
+/* 소리: 브라우저가 소리 나는 자동 재생을 막으므로 버튼으로 켬. 한 번에 한 영상만 소리 남 */
+document.querySelectorAll('.vbox').forEach(box => {
+  const v = box.querySelector('video'), b = box.querySelector('.snd'), name = v.getAttribute('aria-label');
+  b.addEventListener('click', () => {
+    if (!v.muted) { v.muted = true; return; }
+    v.muted = false; v.volume = 1; v.currentTime = 0;
+    v.play().catch(() => {});
+  });
+  v.addEventListener('volumechange', () => {
+    const on = !v.muted && v.volume > 0;
+    b.textContent = on ? '소리 끄기' : '소리 켜기';
+    b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', name + (on ? ' 소리 끄기' : ' 소리 켜기'));
+    if (on) document.querySelectorAll('.vbox video').forEach(o => { if (o !== v) o.muted = true; });
+  });
+});
 
 const menu = {
   '커트 · 드라이': [
