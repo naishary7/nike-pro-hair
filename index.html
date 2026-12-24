@@ -258,19 +258,19 @@ dialog::backdrop{background:rgba(12,10,14,.92)}
   <div class="wrap">
     <div class="shead">
       <h2>영상으로 보는<br>니케의 스타일</h2>
-      <p class="lead">실제 시술 사진으로 만든 10초 영상입니다. 보고 싶은 영상을 누르면 피아노 음악과 함께 재생돼요.</p>
+      <p class="lead">실제 시술 사진으로 만든 10초 영상입니다. 보고 싶은 영상을 눌러 주세요.</p>
     </div>
     <div class="vids">
       <figure>
-        <div class="vbox"><video src="video/ash.mp4?v=2" poster="video/ash.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="애쉬 그레이 컬러 영상"></video><button type="button" class="pick" aria-label="애쉬 그레이 컬러 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
+        <div class="vbox"><video src="video/ash.mp4?v=3" poster="video/ash.jpg" width="720" height="1280" controls muted playsinline preload="none" aria-label="애쉬 그레이 컬러 영상"></video><button type="button" class="pick" aria-label="애쉬 그레이 컬러 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
         <figcaption><b>애쉬 그레이 컬러</b>굵은 웨이브와 은은한 그레이 톤</figcaption>
       </figure>
       <figure>
-        <div class="vbox"><video src="video/brown.mp4?v=2" poster="video/brown.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="웜 브라운 컬러 영상"></video><button type="button" class="pick" aria-label="웜 브라운 컬러 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
+        <div class="vbox"><video src="video/brown.mp4?v=3" poster="video/brown.jpg" width="720" height="1280" controls muted playsinline preload="none" aria-label="웜 브라운 컬러 영상"></video><button type="button" class="pick" aria-label="웜 브라운 컬러 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
         <figcaption><b>웜 브라운 컬러</b>매끄러운 스트레이트와 따뜻한 윤기</figcaption>
       </figure>
       <figure>
-        <div class="vbox"><video src="video/salon.mp4?v=2" poster="video/salon.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="상담과 매장 안내 영상"></video><button type="button" class="pick" aria-label="상담과 매장 안내 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
+        <div class="vbox"><video src="video/salon.mp4?v=3" poster="video/salon.jpg" width="720" height="1280" controls muted playsinline preload="none" aria-label="상담과 매장 안내 영상"></video><button type="button" class="pick" aria-label="상담과 매장 안내 영상 재생" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></i></button></div>
         <figcaption><b>상담과 매장 안내</b>1:1 상담부터 위치, 영업시간, 주차까지</figcaption>
       </figure>
     </div>
@@ -459,14 +459,14 @@ document.getElementById('lbN2').onclick = () => show(cur+1);
 lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
 lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur-1); if (e.key === 'ArrowRight') show(cur+1); });
 
-/* 영상: 고른 영상 하나만 소리와 함께 재생. 다른 영상을 고르거나 끝나면 첫 화면으로 돌아감 */
+/* 영상: 고른 영상 하나만 소리 없이 재생. 다른 영상을 고르거나 끝나면 첫 화면으로 돌아감 */
 const boxes = [...document.querySelectorAll('.vbox')].map(el => ({v: el.querySelector('video'), b: el.querySelector('.pick')}));
 const rest = o => { o.v.pause(); o.v.controls = false; o.b.hidden = false; if (o.v.currentSrc) o.v.load(); };
 boxes.forEach(o => {
   o.v.controls = false; o.b.hidden = false;
   o.b.addEventListener('click', () => {
     boxes.forEach(x => { if (x !== o && x.b.hidden) rest(x); });
-    o.b.hidden = true; o.v.controls = true; o.v.muted = false; o.v.volume = 1;
+    o.b.hidden = true; o.v.controls = true;
     o.v.play().catch(e => { if (e.name !== 'AbortError') rest(o); });
     o.v.focus({preventScroll: true});
   });
