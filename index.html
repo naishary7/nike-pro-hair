@@ -101,6 +101,12 @@ nav a:hover{color:var(--ink)}
 .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .5s}
 .gal button:hover img{transform:scale(1.03)}
 .note{font-size:14px;color:var(--soft);margin-top:20px}
+/* videos */
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vids figure{margin:0}
+.vids video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--lilac)}
+.vids figcaption{margin-top:12px;font-size:15px;color:var(--soft)}
+.vids b{display:block;color:var(--ink);font-family:"Gowun Batang",serif;font-size:18px}
 /* menu */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
 .tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--soft);font:inherit;cursor:pointer}
@@ -162,6 +168,8 @@ dialog::backdrop{background:rgba(12,10,14,.92)}
 @media(max-width:900px){.bar nav{display:none}.case{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.hrow,.story,.menu,.crow{grid-template-columns:minmax(0,1fr)}.visit{grid-template-columns:minmax(0,1fr)}.cbtns{min-width:0}}
 @media(max-width:600px){
+.vids{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+.vids figure{flex:0 0 76%;scroll-snap-align:start}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
 .strip button{flex:0 0 68%;scroll-snap-align:start}
 .facts{grid-template-columns:minmax(0,1fr)}
@@ -237,6 +245,29 @@ dialog::backdrop{background:rgba(12,10,14,.92)}
     </div>
     <div id="caseList"></div>
     <p class="note">같은 컬러라도 모발 상태와 기존 시술 이력에 따라 결과가 달라질 수 있어, 상담 후 진행합니다.</p>
+  </div>
+</section>
+
+<section class="band" id="videos">
+  <div class="wrap">
+    <div class="shead">
+      <h2>영상으로 보는<br>니케의 스타일</h2>
+      <p class="lead">실제 시술 사진으로 만든 10초 영상입니다. 소리 없이 편하게 보세요.</p>
+    </div>
+    <div class="vids">
+      <figure>
+        <video src="video/ash.mp4" poster="video/ash.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="애쉬 그레이 컬러 영상, 소리 없음"></video>
+        <figcaption><b>애쉬 그레이 컬러</b>굵은 웨이브와 은은한 그레이 톤</figcaption>
+      </figure>
+      <figure>
+        <video src="video/brown.mp4" poster="video/brown.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="웜 브라운 컬러 영상, 소리 없음"></video>
+        <figcaption><b>웜 브라운 컬러</b>매끄러운 스트레이트와 따뜻한 윤기</figcaption>
+      </figure>
+      <figure>
+        <video src="video/salon.mp4" poster="video/salon.jpg" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="상담과 매장 안내 영상, 소리 없음"></video>
+        <figcaption><b>상담과 매장 안내</b>1:1 상담부터 위치, 영업시간, 주차까지</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -421,6 +452,20 @@ document.getElementById('lbP').onclick = () => show(cur-1);
 document.getElementById('lbN2').onclick = () => show(cur+1);
 lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
 lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur-1); if (e.key === 'ArrowRight') show(cur+1); });
+
+/* 영상: 화면에 들어오면 소리 없이 재생, 벗어나면 멈춤. 손님이 직접 멈춘 영상은 다시 틀지 않음 */
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const seen = new IntersectionObserver(es => es.forEach(({target: v, isIntersecting}) => {
+    v.dataset.in = isIntersecting ? '1' : '';
+    if (isIntersecting) { if (!v.dataset.stop) v.play().catch(() => {}); }
+    else v.pause();
+  }), {threshold: .6});
+  document.querySelectorAll('.vids video').forEach(v => {
+    v.addEventListener('pause', () => { if (v.dataset.in && !document.hidden) v.dataset.stop = '1'; });
+    v.addEventListener('play', () => { v.dataset.stop = ''; });
+    seen.observe(v);
+  });
+}
 
 const menu = {
   '커트 · 드라이': [
