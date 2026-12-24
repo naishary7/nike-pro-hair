@@ -142,10 +142,10 @@ dialog::backdrop{background:rgba(12,10,14,.92)}
 .lb header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
 .lb figure{margin:0;display:flex;align-items:center;justify-content:center;min-height:0}
 .lb img{max-height:100%;max-width:100%;object-fit:contain;border-radius:4px}
-.lb nav{justify-content:center;gap:12px;padding-top:10px}
+.lb nav{display:flex;justify-content:center;gap:12px;padding-top:10px}
 .lb button{min-width:48px;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit;font-size:18px;cursor:pointer;padding:0 16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.strip img,.gal img{transition:none}}
-@media(max-width:900px){nav{display:none}.case{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.bar nav{display:none}.case{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.hrow,.story,.menu,.crow{grid-template-columns:minmax(0,1fr)}.visit{grid-template-columns:minmax(0,1fr)}.cbtns{min-width:0}}
 @media(max-width:600px){
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
